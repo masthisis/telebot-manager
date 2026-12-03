@@ -1,8 +1,9 @@
 # Telebot Manager
 
 A single-binary, full-Rust platform for running a fleet of Telegram content bots, built on
-[Laravel for Rust](https://laravel.com/rust/docs) (Axum + Tokio) with an Inertia + React admin
-panel. **There is no PHP anywhere in this codebase.**
+[Laravel for Rust](https://laravel.com/rust/docs) (Axum + Tokio) with a session-authenticated,
+server-rendered admin panel (Laravel Rust views + MiniJinja, RTL Persian UI).
+**There is no PHP anywhere in this codebase.**
 
 The platform operates ten Telegram bots across six module families:
 
@@ -32,9 +33,20 @@ npm ci
 laravel migrate                 # or: cargo run -- migrate
 npm run build
 cargo run -- serve              # app on http://127.0.0.1:8000
-cargo run -- queue:work         # queue worker
-cargo run -- telegram:poll      # Telegram long-poll loop
+cargo run -- queue:work         # queue worker (default + outbound queues)
 ```
+
+## Operating bots
+
+```sh
+cargo run -- bots:register <token> --module referral --webhook-url https://your.host
+cargo run -- bots:poll <slug>       # development long-poll loop instead of webhooks
+cargo run -- bots:broadcast <slug> <text...>
+```
+
+`bots:register` validates the token against Telegram (`getMe`), stores it encrypted, generates
+the per-bot webhook secret, and registers the webhook at
+`POST /api/telegram/webhook/{slug}`.
 
 `laravel dev` (with the [Laravel CLI](https://laravel.com/rust/docs/installation) installed)
 runs the server, queue worker, and Vite dev server together.
