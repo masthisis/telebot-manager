@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>پیام‌رسانی‌ها — پنل مدیریت ربات‌ها</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    {% include "admin.partials.nav" %}
+
+    <main class="container">
+        <div class="page-head">
+            <h1>پیام‌رسانی‌ها</h1>
+            <a class="button" href="/admin/broadcasts/new">پیام‌رسانی جدید</a>
+        </div>
+
+        <section class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>ربات</th>
+                        <th>متن</th>
+                        <th>وضعیت</th>
+                        <th>ارسال‌شده</th>
+                        <th>ناموفق</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for broadcast in broadcasts %}
+                    <tr>
+                        <td>{{ broadcast.id }}</td>
+                        <td><code>{{ broadcast.bot }}</code></td>
+                        <td class="text-cell">{{ broadcast.text }}</td>
+                        <td><span class="badge">{{ broadcast.status }}</span></td>
+                        <td>{{ broadcast.sent }} / {{ broadcast.total }}</td>
+                        <td>{{ broadcast.failed }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6">هنوز پیام‌رسانی‌ای ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

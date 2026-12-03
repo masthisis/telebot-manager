@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ربات جدید — پنل مدیریت ربات‌ها</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    {% include "admin.partials.nav" %}
+
+    <main class="container narrow">
+        <div class="page-head">
+            <h1>ثبت ربات جدید</h1>
+            <a href="/admin/bots">بازگشت به فهرست</a>
+        </div>
+
+        <section class="card">
+            <form method="POST" action="/admin/bots">
+                {{ csrf_field() }}
+
+                <label for="token">توکن ربات (از @BotFather)</label>
+                <input id="token" type="text" name="token" required maxlength="255" placeholder="123456:ABC-DEF...">
+
+                <label for="slug">اسلاگ (اختیاری — پیش‌فرض از توکن)</label>
+                <input id="slug" type="text" name="slug" maxlength="64" placeholder="my-bot">
+
+                <label for="module_key">ماژول</label>
+                <select id="module_key" name="module_key" required>
+                    <option value="referral">referral — دروازه معرف</option>
+                    <option value="announcement">announcement — اطلاع‌رسانی</option>
+                    <option value="subscription">subscription — عضویت پولی</option>
+                    <option value="fanout">fanout — بازنشر سیگنال</option>
+                    <option value="content_feed">content_feed — جریان محتوا</option>
+                    <option value="phone_support">phone_support — پشتیبانی تلفنی</option>
+                </select>
+
+                <button type="submit">ثبت ربات</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

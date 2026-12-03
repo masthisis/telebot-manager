@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ورود — پنل مدیریت ربات‌ها</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="login-page">
+    <main class="card login-card">
+        <h1>پنل مدیریت ربات‌ها</h1>
+        <form method="POST" action="/login">
+            {{ csrf_field() }}
+            <label for="email">ایمیل</label>
+            <input id="email" type="email" name="email" required autofocus autocomplete="email">
+
+            <label for="password">گذرواژه</label>
+            <input id="password" type="password" name="password" required autocomplete="current-password">
+
+            <label class="check">
+                <input type="checkbox" name="remember" value="1">
+                مرا به خاطر بسپار
+            </label>
+
+            <button type="submit">ورود</button>
+        </form>
+    </main>
+</body>
+</html>
