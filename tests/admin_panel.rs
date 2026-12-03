@@ -26,37 +26,38 @@ async fn guests_are_redirected_to_login(app: Application) -> laravel::Result<()>
 
 #[laravel::test]
 async fn admins_log_in_and_out(app: Application) -> laravel::Result<()> {
-    let _admin = admin().await?;
+    let admin = admin().await?;
 
     app.post("/login")
         .form([("email", "admin@example.com"), ("password", "wrong-password")])
         .await
-        .assert_redirect();
+        .assert_redirect()
+        .assert_guest();
 
     app.post("/login")
         .form([("email", "admin@example.com"), ("password", "password")])
         .await
-        .assert_redirect_to("/admin");
+        .assert_redirect_to("/admin")
+        .assert_authenticated_as(&admin);
 
-    app.get("/admin").await.assert_ok().assert_see("داشبورد");
+    app.get("/admin")
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_see("داشبورد");
 
-    app.post("/logout").await.assert_redirect_to("/login");
-    app.get("/admin").await.assert_redirect_to("/login");
+    app.post("/logout").await.assert_redirect_to("/login").assert_guest();
 
     Ok(())
 }
 
 #[laravel::test]
 async fn admins_create_edit_and_delete_bots(app: Application) -> laravel::Result<()> {
-    let _admin = admin().await?;
-
-    app.post("/login")
-        .form([("email", "admin@example.com"), ("password", "password")])
-        .await
-        .assert_redirect_to("/admin");
+    let admin = admin().await?;
 
     // Create from the form.
     app.post("/admin/bots")
+        .acting_as(&admin)
         .form([("token", "123456:new-bot-token"), ("module_key", "subscription")])
         .await
         .assert_redirect_to("/admin/bots");
@@ -72,6 +73,7 @@ async fn admins_create_edit_and_delete_bots(app: Application) -> laravel::Result
 
     // Edit: name, price, channels, activation.
     app.post(format!("/admin/bots/{}", bot.id))
+        .acting_as(&admin)
         .form([
             ("name", "ربات عضویت ویژه"),
             ("module_key", "subscription"),
@@ -91,10 +93,15 @@ async fn admins_create_edit_and_delete_bots(app: Application) -> laravel::Result
     // The token never travels through edit forms.
     assert_eq!(reloaded.decrypt_token()?, "123456:new-bot-token");
 
-    app.get("/admin/bots").await.assert_ok().assert_see("123456");
+    app.get("/admin/bots")
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_see("123456");
 
     // Delete.
     app.post(format!("/admin/bots/{}/delete", bot.id))
+        .acting_as(&admin)
         .await
         .assert_redirect_to("/admin/bots");
     let count = Bot::query().filter(Bot::id.eq(bot.id)).count().await?;
@@ -105,7 +112,7 @@ async fn admins_create_edit_and_delete_bots(app: Application) -> laravel::Result
 
 #[laravel::test]
 async fn admins_start_broadcasts_from_the_panel(app: Application) -> laravel::Result<()> {
-    let _admin = admin().await?;
+    let admin = admin().await?;
 
     let mut bot = Bot::factory().module(ModuleKey::Announcement).create().await?;
     update!(bot { is_active: true }).await?;
@@ -120,12 +127,8 @@ async fn admins_start_broadcasts_from_the_panel(app: Application) -> laravel::Re
 
     let _queue = queue::fake();
 
-    app.post("/login")
-        .form([("email", "admin@example.com"), ("password", "password")])
-        .await
-        .assert_redirect_to("/admin");
-
     app.post("/admin/broadcasts")
+        .acting_as(&admin)
         .form([("slug", bot.slug.as_str()), ("text", "سلام به همه")])
         .await
         .assert_redirect_to("/admin/broadcasts");
@@ -143,7 +146,11 @@ async fn admins_start_broadcasts_from_the_panel(app: Application) -> laravel::Re
         .await?;
     assert_eq!(recipients, 3);
 
-    app.get("/admin/broadcasts").await.assert_ok().assert_see(&bot.slug);
+    app.get("/admin/broadcasts")
+        .acting_as(&admin)
+        .await
+        .assert_ok()
+        .assert_see(&bot.slug);
 
     Ok(())
 }
