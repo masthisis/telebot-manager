@@ -8,6 +8,10 @@ use crate::telegram::types::{ApiResponse, BotUser, Message, MessageId, Update, W
 
 pub const DEFAULT_API_BASE: &str = "https://api.telegram.org";
 
+/// The update types the platform subscribes to, pre-serialized for both query strings
+/// (getUpdates, where the value must be a flat string) and JSON bodies (setWebhook).
+pub const ALLOWED_UPDATES_JSON: &str = r#"["message","edited_message","callback_query","my_chat_member"]"#;
+
 /// Sends requests to the Bot API on behalf of one bot at a time.
 ///
 /// Tokens arrive from the database (decrypted at the call site), so every method takes the
@@ -31,10 +35,11 @@ impl TelegramGateway {
     }
 
     fn bot(&self, token: &str) -> PendingRequest {
-        client::base_url(format!("{}/bot{{token}}/", self.api_base))
+        // The token is interpolated rather than URL-templated so the request path stays
+        // byte-for-byte `bot<token>/...`, matching the Bot API contract (and our tests).
+        client::base_url(format!("{}/bot{}/", self.api_base, token))
             .accept_json()
             .ensure_successful()
-            .url_parameters([("token", token)])
     }
 
     async fn decode<T: serde::de::DeserializeOwned>(response: client::Response) -> laravel::Result<T> {
@@ -123,13 +128,17 @@ impl TelegramGateway {
 
     /// Long-polls for updates. `offset` is the highest seen `update_id` plus one.
     pub async fn get_updates(&self, token: &str, offset: i64, timeout_seconds: u32) -> laravel::Result<Vec<Update>> {
+        // Query parameters are flat key/value pairs, so `allowed_updates` is serialized as a
+        // JSON string, exactly as the Bot API expects.
+        let allowed_updates = ALLOWED_UPDATES_JSON;
+
         Self::decode(
             self.bot(token)
                 .get("getUpdates")
                 .query(json!({
                     "offset": offset,
                     "timeout": timeout_seconds,
-                    "allowed_updates": ["message", "edited_message", "callback_query", "my_chat_member"],
+                    "allowed_updates": allowed_updates,
                 }))
                 .timeout((i64::from(timeout_seconds) + 10).seconds())
                 .await?,
