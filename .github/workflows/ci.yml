@@ -30,7 +30,6 @@ jobs:
                       exit 1
                   fi
 
-
     rust:
         name: Rust
         runs-on: ubuntu-latest
