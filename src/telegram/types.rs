@@ -70,11 +70,33 @@ pub struct CallbackQuery {
 }
 
 #[derive(Debug, Clone, Deserialize)]
+pub struct ChatMember {
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub user: Option<FromUser>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
 pub struct ChatMemberUpdated {
     pub chat: Chat,
     pub from: FromUser,
     #[serde(default)]
     pub date: i64,
+    #[serde(default)]
+    pub old_chat_member: Option<ChatMember>,
+    #[serde(default)]
+    pub new_chat_member: Option<ChatMember>,
+}
+
+impl ChatMemberUpdated {
+    /// The member status this transition ended in, if Telegram sent it.
+    pub fn new_chat_member_status(&self) -> &str {
+        self.new_chat_member
+            .as_ref()
+            .map(|member| member.status.as_str())
+            .unwrap_or("")
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -84,6 +106,8 @@ pub struct Update {
     pub message: Option<Message>,
     #[serde(default)]
     pub edited_message: Option<Message>,
+    #[serde(default)]
+    pub channel_post: Option<Message>,
     #[serde(default)]
     pub callback_query: Option<CallbackQuery>,
     #[serde(default)]

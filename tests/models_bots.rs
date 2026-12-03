@@ -26,8 +26,8 @@ async fn bot_settings_round_trip_through_jsonb(app: Application) -> laravel::Res
         welcome_price: 500,
         credit_referrers: false,
         source_channel_id: Some(-1001234),
-        feed_chat_id: None,
         support_group_id: Some(-1009876),
+        ..BotSettings::default()
     };
 
     let mut bot = Bot::factory().create().await?;
