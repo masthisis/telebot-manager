@@ -167,6 +167,24 @@ impl TelegramGateway {
     pub async fn get_webhook_info(&self, token: &str) -> laravel::Result<WebhookInfo> {
         Self::decode(self.bot(token).get("getWebhookInfo").await?).await
     }
+
+    /// Deletes a previously sent message. Telegram answers `result: true`, which this
+    /// maps to `Ok(())`; anything else surfaces as an error.
+    pub async fn delete_message(&self, token: &str, chat_id: i64, message_id: i64) -> laravel::Result<()> {
+        let deleted: bool = Self::decode(
+            self.bot(token)
+                .post("deleteMessage")
+                .json(json!({ "chat_id": chat_id, "message_id": message_id }))
+                .await?,
+        )
+        .await?;
+
+        if deleted {
+            Ok(())
+        } else {
+            Err(laravel::Error::msg("Telegram refused to delete the message"))
+        }
+    }
 }
 
 impl Default for TelegramGateway {
