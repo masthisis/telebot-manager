@@ -94,3 +94,39 @@ jobs:
 
             - name: Build assets
               run: npm run build
+
+    e2e:
+        name: E2E (live Bot API)
+        # Live-API smoke tests carry the real token; never run them on fork PRs.
+        if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:18-alpine
+                env:
+                    POSTGRES_PASSWORD: password
+                    POSTGRES_DB: laravel
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U postgres"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
+            E2E_TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: Swatinem/rust-cache@v2
+              with:
+                  cache-on-failure: true
+
+            - name: Live Bot API smoke suite
+              run: cargo test --test e2e
