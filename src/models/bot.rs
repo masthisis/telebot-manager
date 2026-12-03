@@ -31,6 +31,10 @@ pub struct BotSettings {
     pub feed_chat_id: Option<i64>,
     /// B9/B10: group where support staff reply to tickets.
     pub support_group_id: Option<i64>,
+    /// Random per-bot secret Telegram echoes in `X-Telegram-Bot-Api-Secret-Token`.
+    /// Generated at bot registration, together with the `setWebhook` call. A bot without
+    /// one has no registered webhook and its intake route answers 401.
+    pub webhook_secret: Option<String>,
 }
 
 impl Default for BotSettings {
@@ -41,11 +45,13 @@ impl Default for BotSettings {
             source_channel_id: None,
             feed_chat_id: None,
             support_group_id: None,
+            webhook_secret: None,
         }
     }
 }
 
 #[model]
+#[derive(Deserialize)]
 pub struct Bot {
     pub id: i64,
     pub name: String,
