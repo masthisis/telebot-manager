@@ -1,5 +1,7 @@
 mod broadcast;
 mod inspire;
+mod poll;
+mod register;
 
 use laravel::schedule::{self, Schedule};
 
