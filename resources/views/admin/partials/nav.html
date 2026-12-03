@@ -1,0 +1,12 @@
+<nav class="topbar">
+    <a class="brand" href="/admin">پنل مدیریت ربات‌ها</a>
+    <div class="links">
+        <a href="/admin">داشبورد</a>
+        <a href="/admin/bots">ربات‌ها</a>
+        <a href="/admin/broadcasts">پیام‌رسانی‌ها</a>
+        <form method="POST" action="/logout" class="inline-form">
+            {{ csrf_field() }}
+            <button type="submit" class="link-button">خروج</button>
+        </form>
+    </div>
+</nav>

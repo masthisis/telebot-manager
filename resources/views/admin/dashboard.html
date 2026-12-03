@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>داشبورد — پنل مدیریت ربات‌ها</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    {% include "admin.partials.nav" %}
+
+    <main class="container">
+        <h1>داشبورد</h1>
+        <p>سلام {{ name }}، خوش آمدید.</p>
+
+        <section class="stats">
+            <div class="stat">
+                <span class="stat-number">{{ total_bots }}</span>
+                <span class="stat-label">ربات</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ total_subscribers }}</span>
+                <span class="stat-label">کاربر</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ total_broadcasts }}</span>
+                <span class="stat-label">پیام‌رسانی</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ sending }}</span>
+                <span class="stat-label">در حال ارسال</span>
+            </div>
+            <div class="stat">
+                <span class="stat-number">{{ sent }}</span>
+                <span class="stat-label">ارسال‌شده</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>ربات‌ها بر اساس ماژول</h2>
+            <table>
+                <thead>
+                    <tr><th>ماژول</th><th>تعداد</th></tr>
+                </thead>
+                <tbody>
+                    {% for module in modules %}
+                    <tr>
+                        <td><code>{{ module[0] }}</code></td>
+                        <td>{{ module[1] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

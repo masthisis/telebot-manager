@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ربات‌ها — پنل مدیریت ربات‌ها</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    {% include "admin.partials.nav" %}
+
+    <main class="container">
+        <div class="page-head">
+            <h1>ربات‌ها</h1>
+            <a class="button" href="/admin/bots/new">ربات جدید</a>
+        </div>
+
+        <section class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>نام</th>
+                        <th>اسلاگ</th>
+                        <th>ماژول</th>
+                        <th>کاربران</th>
+                        <th>وضعیت</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bot in bots %}
+                    <tr>
+                        <td>{{ bot.name }}</td>
+                        <td><code>{{ bot.slug }}</code></td>
+                        <td><code>{{ bot.module_key }}</code></td>
+                        <td>{{ bot.subscribers }}</td>
+                        <td>
+                            {% if bot.is_active %}
+                            <span class="badge badge-on">فعال</span>
+                            {% else %}
+                            <span class="badge badge-off">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="/admin/bots/{{ bot.id }}/edit">ویرایش</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6">هنوز رباتی ثبت نشده است.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </main>
+</body>
+</html>

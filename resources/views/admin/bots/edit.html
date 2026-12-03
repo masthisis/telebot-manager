@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ویرایش ربات — پنل مدیریت ربات‌ها</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    {% include "admin.partials.nav" %}
+
+    <main class="container narrow">
+        <div class="page-head">
+            <h1>ویرایش «{{ bot.name }}»</h1>
+            <a href="/admin/bots">بازگشت به فهرست</a>
+        </div>
+
+        <section class="card">
+            <form method="POST" action="/admin/bots/{{ bot.id }}">
+                {{ csrf_field() }}
+
+                <label for="name">نام</label>
+                <input id="name" type="text" name="name" required maxlength="120" value="{{ bot.name }}">
+
+                <label for="module_key">ماژول</label>
+                <select id="module_key" name="module_key" required>
+                    {% for module in ["referral", "announcement", "subscription", "fanout", "content_feed", "phone_support"] %}
+                    <option value="{{ module }}" {% if bot.module_key == module %}selected{% endif %}>{{ module }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="welcome_price">مبلغ عضویت (تومان، فقط ماژول عضویت پولی)</label>
+                <input id="welcome_price" type="number" name="welcome_price" min="0" value="{{ bot.welcome_price }}">
+
+                <label for="source_channel_id">شناسه کانال منبع (B5)</label>
+                <input id="source_channel_id" type="number" name="source_channel_id" value="{{ bot.source_channel_id or "" }}">
+
+                <label for="feed_chat_id">شناسه چت جریان محتوا (B6–B8)</label>
+                <input id="feed_chat_id" type="number" name="feed_chat_id" value="{{ bot.feed_chat_id or "" }}">
+
+                <label for="support_group_id">شناسه گروه پشتیبانی (B9/B10)</label>
+                <input id="support_group_id" type="number" name="support_group_id" value="{{ bot.support_group_id or "" }}">
+
+                <label class="check">
+                    <input type="checkbox" name="is_active" value="1" {% if bot.is_active %}checked{% endif %}>
+                    فعال
+                </label>
+
+                <button type="submit">ذخیره</button>
+            </form>
+        </section>
+
+        <section class="card danger-zone">
+            <h2>حذف ربات</h2>
+            <form method="POST" action="/admin/bots/{{ bot.id }}/delete">
+                {{ csrf_field() }}
+                <button type="submit" class="danger">حذف قطعی ربات و داده‌های وابسته</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

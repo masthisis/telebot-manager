@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>پیام‌رسانی جدید — پنل مدیریت ربات‌ها</title>
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    {% include "admin.partials.nav" %}
+
+    <main class="container narrow">
+        <div class="page-head">
+            <h1>پیام‌رسانی جدید</h1>
+            <a href="/admin/broadcasts">بازگشت به فهرست</a>
+        </div>
+
+        <section class="card">
+            <form method="POST" action="/admin/broadcasts">
+                {{ csrf_field() }}
+
+                <label for="slug">ربات</label>
+                <select id="slug" name="slug" required>
+                    {% for bot in bots %}
+                    {% if bot.is_active %}
+                    <option value="{{ bot.slug }}">{{ bot.name }} ({{ bot.slug }})</option>
+                    {% endif %}
+                    {% endfor %}
+                </select>
+
+                <label for="text">متن پیام (HTML)</label>
+                <textarea id="text" name="text" rows="6" required maxlength="4096" placeholder="سلام به همه!"></textarea>
+
+                <button type="submit">صف‌کردن ارسال</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
