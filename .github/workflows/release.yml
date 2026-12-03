@@ -1,0 +1,58 @@
+name: Release
+
+on:
+    push:
+        tags:
+            - 'v*'
+
+permissions:
+    contents: write
+
+concurrency:
+    group: release-${{ github.ref }}
+    cancel-in-progress: false
+
+jobs:
+    release:
+        name: Build and publish release
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Install frontend dependencies and build assets
+              run: |
+                  npm ci
+                  npm run build
+
+            - name: Build release binary
+              run: cargo build --release
+              env:
+                  CARGO_TERM_COLOR: always
+
+            - name: Package artifacts
+              run: |
+                  STAGING="telebot-manager-${GITHUB_REF_NAME}-x86_64-linux"
+                  mkdir -p "dist/${STAGING}"
+                  cp target/release/telebot-manager "dist/${STAGING}/"
+                  cp -r database/migrations "dist/${STAGING}/migrations"
+                  cp .env.example "dist/${STAGING}/.env.example"
+                  cp README.md docs/ARCHITECTURE.md "dist/${STAGING}/"
+                  tar czf "dist/${STAGING}.tar.gz" -C dist "${STAGING}"
+                  sha256sum "dist/${STAGING}.tar.gz" > "dist/${STAGING}.tar.gz.sha256"
+
+            - name: Publish GitHub release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  gh release create "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.sha256 \
+                    --repo "$GITHUB_REPOSITORY" \
+                    --title "$GITHUB_REF_NAME" \
+                    --generate-notes \
+                    --verify-tag
